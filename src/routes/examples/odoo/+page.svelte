@@ -91,7 +91,7 @@
 		>
 			{#snippet intro()}
 				<p>
-					Use it when your warehouse runs on Odoo. Odoo’s server actions can’t call out and its webhooks can’t send
+					Use it when your warehouse runs on Odoo 18 or newer. Odoo’s server actions can’t call out and its webhooks can’t send
 					Sedumo’s request, so a small module does it: a <em>Print label</em> button on the delivery order sends the
 					request from Odoo’s server with <code>requests</code>, which Odoo already has. A custom module needs Odoo.sh or
 					your own Odoo server; Odoo Online takes none.
