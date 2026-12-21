@@ -46,8 +46,10 @@ class StockPicking(models.Model):
         self.ensure_one()
         # Settings > Technical > System Parameters (developer mode): the API token and the printer's id in Sedumo.
         params = self.env["ir.config_parameter"].sudo()
-        token = params.get_param("sedumo.token")
-        printer = params.get_param("sedumo.printer_id")
+        # Odoo 20 reads them with get_str, older ones with get_param.
+        read = params.get_str if hasattr(params, "get_str") else params.get_param
+        token = read("sedumo.token")
+        printer = read("sedumo.printer_id")
         if not token or not printer:
             raise UserError(_("Set sedumo.token and sedumo.printer_id in the system parameters."))
         # The request: your fields go in as values, e.g. self.name, self.partner_id.name. Who prints: the Odoo user.
@@ -69,7 +71,8 @@ class StockPicking(models.Model):
         if response.status_code != 201:
             # Refused: Sedumo says why.
             raise UserError(_("Sedumo didn't print it: %s", answer.get("message") or response.text[:300]))
-        self.message_post(body=_("Label sent to Sedumo, job %s", answer["jobId"]))
+        # sudo: Odoo 18 refuses a note from a user without an email address, and the label is already queued.
+        self.sudo().message_post(body=_("Label sent to Sedumo, job %s", answer["jobId"]))
 `
 		},
 		{

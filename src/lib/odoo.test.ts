@@ -20,6 +20,12 @@ describe('odooModule', () => {
 		expect(model).toContain('"https://api.example/print"');
 		expect(model).toContain('"onBehalfOf": {"id": str(self.env.user.id), "name": self.env.user.name},');
 	});
+	it('reads the system parameters on Odoo 20 and older', () => {
+		expect(model).toContain('read = params.get_str if hasattr(params, "get_str") else params.get_param');
+	});
+	it('writes the note for a user without an email address too', () => {
+		expect(model).toContain('self.sudo().message_post(');
+	});
 	it('leaves out who printed on the page: the Odoo user prints', () => {
 		const withWho = odooModule(
 			{ document: { path: 'a' }, printerId: 'p1', data: { values: {} }, onBehalfOf: { id: 'web1', name: 'Ana' } },
