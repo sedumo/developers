@@ -73,7 +73,9 @@ Idempotency-Key: order-4711-line-2
   `Content-Type: application/xml`.
 - **printerId:** from `GET /printers`. Check its `status` (`ready`, `error` with `statusReason` such as `head_open`,
   `offline`, `unknown`) and `worker.status` before printing if a person is waiting, and leave out printers whose
-  `language` is `null`.
+  `language` is `null`. `worker` is `null` when the token may not see that PC (it needs `workers:read`) or the printer
+  has none, so don't read `worker.status` without checking. With `takenOverBy` there, a backup PC prints in the place of
+  the printer's own: the printer works, though `worker.status` says `offline`.
 - **data**, one of three shapes:
   - one record: `{ "values": {…}, "copies": 2 }`
   - many, each in full: `{ "records": [ {…, "copies": 2 }, {…} ] }`
